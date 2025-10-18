@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SDGs不塑永續 -淨灘</title>
+    <!-- 引入 Font Awesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: linear-gradient(to bottom, #0077be, #ffffff); /* 漸層背景：上藍色（海洋），下白色（沙灘） */
+        }
+
+        /* 頁首標題 */
+        header {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            font-size: 36px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.7); /* 添加陰影增強標題可見性 */
+        }
+
+        /* 分數顯示 */
+        .scoreboard {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            font-size: 24px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.7); /* 添加陰影增強分數可見性 */
+        }
+
+        /* 遊戲內容區域 */
+        .game-container {
+            position: relative;
+            margin-top: 80px; /* 讓垃圾顯示在頁面下半部 */
+            height: calc(100vh - 120px); /* 除去標題和分數區域 */
+            overflow: hidden;
+        }
+
+        /* 垃圾樣式 */
+        .trash-item {
+            position: absolute;
+            cursor: pointer;
+            font-size: 30px;
+            animation: fall 5s linear forwards; /* 設置垃圾下落動畫 */
+        }
+
+        /* 點擊後消失的動畫 */
+        .hidden {
+            opacity: 0;
+            transform: scale(0.5) rotate(360deg);
+            transition: opacity 0.3s, transform 0.5s;
+        }
+
+        /* 垃圾下落的動畫 */
+        @keyframes fall {
+            0% {
+                top: -10vh; /* 從上方10vh位置開始 */
+                opacity: 1;
+            }
+            100% {
+                top: 80vh; /* 結束於下方80vh的位置 */
+                opacity: 1;
+            }
+        }
+
+        /* 完成任務顯示 */
+        .end-message {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 28px;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.7);
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- 遊戲標題 -->
+    <header>SDGs不塑永續 -淨灘</header>
+
+    <!-- 分數顯示 -->
+    <div class="scoreboard">
+        <span id="score">分數：0</span>
+    </div>
+
+    <!-- 垃圾遊戲容器 -->
+    <div class="game-container" id="game-container">
+        <!-- 垃圾元素會動態生成 -->
+    </div>
+
+    <!-- 遊戲結束顯示 -->
+    <div class="end-message" id="end-message">任務成功！前往下一關</div>
+
+    <script>
+        const trashTypes = [
+            { name: 'bottle', points: 5, icon: 'fas fa-bottle-water' },  // 保特瓶
+            { name: 'box', points: 10, icon: 'fas fa-box' },  // 紙類餐盒
+            { name: 'plastic-bag', points: 3, icon: 'fas fa-shopping-bag' },  // 塑膠袋
+            { name: 'styrofoam', points: 15, icon: 'fas fa-cogs' },  // 保麗龍（用齒輪圖示）
+            { name: 'cup', points: 7, icon: 'fas fa-mug-hot' }  // 飲料杯
+        ];
+
+        const totalTrash = 50; // 總共50個垃圾
+        let score = 0;
+        let trashCollected = 0;
+
+        // 隨機生成垃圾位置
+        function randomPosition() {
+            return {
+                left: Math.random() * 90 + 5 + 'vw' // 隨機生成垃圾位置
+            };
+        }
+
+        // 創建垃圾並添加到畫面
+        function createTrash() {
+            const trash = trashTypes[Math.floor(Math.random() * trashTypes.length)];
+            const position = randomPosition();
+
+            const trashElement = document.createElement('div');
+            trashElement.classList.add('trash-item');
+            trashElement.style.left = position.left;
+
+            // 使用 Font Awesome 圖示
+            trashElement.innerHTML = `<i class="${trash.icon}"></i>`;
+
+            // 處理點擊垃圾事件
+            trashElement.addEventListener('click', () => handleTrashClick(trash, trashElement));
+
+            document.getElementById('game-container').appendChild(trashElement);
+        }
+
+        // 點擊垃圾後增加分數
+        function handleTrashClick(trash, trashElement) {
+            score += trash.points;
+            trashCollected++;
+            document.getElementById('score').innerText = `分數：${score}`;
+
+            // 添加爆開效果
+            trashElement.classList.add('hidden');
+
+            // 如果撿完所有垃圾，顯示結束訊息
+            if (trashCollected === totalTrash) {
+                endGame();
+            }
+        }
+
+        // 遊戲結束處理
+        function endGame() {
+            document.getElementById('end-message').style.display = 'block';
+        }
+
+        // 隨機生成垃圾
+        for (let i = 0; i < totalTrash; i++) {
+            createTrash();
+        }
+    </script>
+</body>
+</html>
